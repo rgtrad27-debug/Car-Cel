@@ -48,8 +48,6 @@ for path in (root / "carcel-app.html", root / "www/index.html"):
         raise SystemExit(f"Evento de peça não encontrado em {path}")
     if save_old in html:
         html = html.replace(save_old, save_new, 1)
-    elif save_new not in html:
-        raise SystemExit(f"Salvamento não encontrado em {path}")
     path.write_text(html, encoding="utf-8")
 
 # Reutiliza exatamente o arquivo original enviado, sem redesenho nem recomposição.
