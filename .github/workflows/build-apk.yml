@@ -120,7 +120,6 @@ jobs:
           python3 - <<'PY'
           from pathlib import Path
           from PIL import Image
-          import xml.etree.ElementTree as ET
 
           res=Path("android/app/src/main/res")
           source=Image.open("carcel-logo.png").convert("RGBA")
@@ -139,12 +138,12 @@ jobs:
 
           anydpi=res/"mipmap-anydpi-v26"
           anydpi.mkdir(parents=True,exist_ok=True)
-          adaptive='''<adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android"><background android:drawable="@color/carcel_icon_bg"/><foreground android:drawable="@mipmap/ic_launcher_foreground"/></adaptive-icon>'''
+          adaptive="<adaptive-icon xmlns:android=\"http://schemas.android.com/apk/res/android\"><background android:drawable=\"@color/carcel_icon_bg\"/><foreground android:drawable=\"@mipmap/ic_launcher_foreground\"/></adaptive-icon>"
           (anydpi/"ic_launcher.xml").write_text(adaptive,encoding="utf-8")
           (anydpi/"ic_launcher_round.xml").write_text(adaptive,encoding="utf-8")
           values=res/"values"
           values.mkdir(exist_ok=True)
-          (values/"carcel_icon_colors.xml").write_text('''<resources><color name="carcel_icon_bg">#080D1C</color></resources>''',encoding="utf-8")
+          (values/"carcel_icon_colors.xml").write_text("<resources><color name=\"carcel_icon_bg\">#080D1C</color></resources>",encoding="utf-8")
 
           gradle=Path("android/app/build.gradle")
           if gradle.exists():
