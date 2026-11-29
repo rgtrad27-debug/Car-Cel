@@ -51,7 +51,7 @@ jobs:
         working-directory: projeto
         run: |
           npm install
-          npx cap add android
+          if [ ! -d android ]; then npx cap add android; fi
           npx capacitor-assets generate --android
           npx cap sync android
           if [ -f android/variables.gradle ]; then
