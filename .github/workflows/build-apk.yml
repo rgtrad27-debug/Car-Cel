@@ -7,6 +7,7 @@ on:
       - "Car-Cel-Android.zip"
       - ".github/workflows/build-apk.yml"
       - "scripts/prepare_carcel.py"
+      - "app/carcel-app.html"
     branches: [main]
 
 permissions:
@@ -43,6 +44,9 @@ jobs:
           test -f projeto/capacitor.config.json
           test -f projeto/www/index.html
           test -f projeto/carcel-logo.png
+          test -f app/carcel-app.html
+          cp app/carcel-app.html projeto/carcel-app.html
+          cp app/carcel-app.html projeto/www/index.html
 
       - name: Aplicar melhorias e ícone original
         run: python3 scripts/prepare_carcel.py projeto
