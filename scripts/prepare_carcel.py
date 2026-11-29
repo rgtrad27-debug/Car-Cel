@@ -40,9 +40,11 @@ for path in (root / "carcel-app.html", root / "www/index.html"):
         html = html.replace(form_old, form_new, 1)
     elif form_new not in html:
         raise SystemExit(f"Campos de modelo/peça não encontrados em {path}")
-    if change_old in html:
-        html = html.replace(change_old, change_new, 1)
-    elif change_new not in html:
+    piece_old = "if(k==='peca'&&D.peca&&!D.v){var p=S.part.find(x=>x.id===D.peca);if(p){D.v=p.v;formHtml()}}"
+    piece_new = "if(k==='peca'){var p=S.part.find(x=>x.id===D.peca||x.n.toLowerCase()===String(D.peca).trim().toLowerCase());if(p){D.peca=p.id;if(!D.v)D.v=p.v;formHtml()}}"
+    if piece_old in html:
+        html = html.replace(piece_old, piece_new, 1)
+    elif piece_new not in html:
         raise SystemExit(f"Evento de peça não encontrado em {path}")
     if save_old in html:
         html = html.replace(save_old, save_new, 1)
