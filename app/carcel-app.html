@@ -170,8 +170,9 @@ document.addEventListener('click',e=>{
  else if(a==='cx')closeF();
  else if(a==='del'){if(confirm('Excluir este registro?')){S[DE]=S[DE].filter(o=>o.id!==DID);persist();closeF();render(true)}}
  else if(a==='save'){if(!E[DE].chk(D)){alert('Preencha os campos principais.');return}
-  if(DE==='stock'){D.qty=Math.max(0,parseInt(D.qty,10)||0);D.code=String(D.code||'').trim();if(S.stock.some(x=>x.id!==DID&&String(x.code).toLowerCase()===D.code.toLowerCase())){alert('Já existe um item cadastrado com este Id.');return}}
+  if(DE==='os'&&D.peca){var match=S.part.find(x=>x.id===D.peca||x.n.toLowerCase()===String(D.peca).trim().toLowerCase());if(match)D.peca=match.id}
   if(D.v!=null&&D.v!=='')D.v=parseFloat(D.v)||0;
+  if(DE==='stock'){D.qty=Math.max(0,parseInt(D.qty,10)||0);D.code=String(D.code||'').trim();if(S.stock.some(x=>x.id!==DID&&String(x.code).toLowerCase()===D.code.toLowerCase())){alert('Já existe um item cadastrado com este Id.');return}}
   if(DID)S[DE]=S[DE].map(o=>o.id===DID?Object.assign(D,{id:DID}):o);else{D.id=uid();S[DE].push(D)}
   if(D.d){var d=new Date(D.d+'T12:00:00');V.y=d.getFullYear();V.mo=d.getMonth()}
   persist();closeF();render(true)}
