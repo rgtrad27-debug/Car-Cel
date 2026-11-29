@@ -1,0 +1,64 @@
+name: Build APK Car & Cel
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - "Car-Cel-Android.zip"
+      - ".github/workflows/build-apk.yml"
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Baixar código do repositório
+        uses: actions/checkout@v4
+
+      - name: Preparar Java e Node
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+
+      - name: Extrair projeto Android
+        run: |
+          test -f "Car-Cel-Android.zip"
+          mkdir projeto
+          unzip -q "Car-Cel-Android.zip" -d projeto
+          test -f projeto/package.json
+          test -f projeto/capacitor.config.json
+          test -f projeto/www/index.html
+          test -f projeto/assets/icon-only.png
+
+      - name: Instalar dependências e preparar Android
+        working-directory: projeto
+        run: |
+          npm install
+          npx cap add android
+          npx capacitor-assets generate --android
+          npx cap sync android
+          if [ -f android/variables.gradle ]; then
+            sed -i 's/minSdkVersion = .*/minSdkVersion = 23/' android/variables.gradle
+          fi
+
+      - name: Compilar APK
+        working-directory: projeto/android
+        run: |
+          chmod +x gradlew
+          ./gradlew assembleDebug --stacktrace
+
+      - name: Publicar APK para download
+        uses: actions/upload-artifact@v4
+        with:
+          name: Car-Cel-APK
+          path: projeto/android/app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error
+          retention-days: 30
