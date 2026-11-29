@@ -36,7 +36,37 @@ jobs:
           test -f projeto/package.json
           test -f projeto/capacitor.config.json
           test -f projeto/www/index.html
-          test -f projeto/assets/icon-only.png
+          test -f projeto/carcel-logo.png
+
+      - name: Aplicar cabeçalho e ícone aprovados
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          import shutil
+
+          root = Path("projeto")
+          old = '<div class="hd"><div class="mk">C&amp;C</div><div><b>Car &amp; Cel</b><small>Assistência técnica · Celular &amp; TV</small></div></div>'
+          new = '''<div class="hd"><div class="mk">C&amp;C</div><div class="brand"><div class="brandline"><b>Car &amp; Cel</b><span class="brand-devices" aria-label="Celular e televisão"><svg viewBox="0 0 28 34" role="img" aria-label="Celular"><rect x="5" y="1.5" width="18" height="31" rx="4" fill="none" stroke="currentColor" stroke-width="2.2"/><path d="M10 5h8M12 28.5h4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg><svg viewBox="0 0 38 30" role="img" aria-label="Televisão"><rect x="1.5" y="2" width="35" height="22" rx="3" fill="none" stroke="currentColor" stroke-width="2.2"/><path d="M13 28h12M19 24v4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></span></div><small>Assistência técnica · Celular &amp; TV</small></div></div>'''
+          css_old = '.hd b{font-size:21px;'
+          css_new = '.brandline{display:flex;align-items:center;gap:9px}.brand-devices{display:inline-flex;align-items:center;gap:5px;color:#67e8f9;height:26px}.brand-devices svg{display:block;height:24px;width:auto;filter:drop-shadow(0 2px 4px #22d3ee55)}.hd b{font-size:21px;'
+
+          for file in (root / "carcel-app.html", root / "www/index.html"):
+              html = file.read_text(encoding="utf-8")
+              if old in html:
+                  html = html.replace(old, new, 1)
+              elif new not in html:
+                  raise SystemExit(f"Cabeçalho esperado não encontrado em {file}")
+              if css_old in html:
+                  html = html.replace(css_old, css_new, 1)
+              file.write_text(html, encoding="utf-8")
+
+          # A arte fornecida pelo usuário já está no pacote como carcel-logo.png.
+          # Copiá-la sem reprocessamento preserva integralmente a imagem original.
+          assets = root / "assets"
+          assets.mkdir(exist_ok=True)
+          shutil.copyfile(root / "carcel-logo.png", assets / "icon-only.png")
+          shutil.copyfile(root / "carcel-logo.png", root / "carcel-icon.png")
+          PY
 
       - name: Instalar dependências e preparar Android
         working-directory: projeto
