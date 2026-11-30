@@ -94,7 +94,8 @@ fin:{t:'Lançamento financeiro',f:[['t','Tipo','s',['compra','retirada','aporte'
 };
 var DEF={os:{tipo:'Celular',st:'Pendente',qtd:1,vu:0,v:0},fin:{t:'compra',qtd:1,vu:0,v:0},stock:{qty:1}};
 var inP=x=>{var d=new Date(x.d+'T12:00:00');return d.getFullYear()===V.y&&(V.m==='a'||d.getMonth()===V.mo)};
-function finType(x){var t=String(x&&x.t||'').trim().toLowerCase().normalize('NFD').replace(/[\\u0300-\\u036f]/g,'');return t.includes('aporte')?'aporte':t==='compra'?'compra':'retirada'}\nfunction calc(f){var r={pend:0,apr:0,rej:0,vp:0,va:0,vr:0,cmp:0,dsp:0,apo:0};
+function finType(x){var t=String(x&&x.t||'').trim().toLowerCase().normalize('NFD').replace(/[\\u0300-\\u036f]/g,'');return t.includes('aporte')?'aporte':t==='compra'?'compra':'retirada'}
+function calc(f){var r={pend:0,apr:0,rej:0,vp:0,va:0,vr:0,cmp:0,dsp:0,apo:0};
  S.os.filter(f).forEach(o=>{var k=o.st==='Aprovado'?'apr':o.st==='Rejeitado'?'rej':'pend';r[k]++;r['v'+k[0]]+=+o.v||0});
  S.fin.filter(f).forEach(x=>{var tipo=finType(x);if(tipo==='compra')r.cmp+=+x.v||0;else if(tipo==='aporte')r.apo+=+x.v||0;else r.dsp+=+x.v||0});
  r.rec=r.va+r.apo;r.entradas=r.rec;r.luc=r.va-r.cmp-r.dsp;r.saldo=r.entradas-r.cmp-r.dsp;return r}
