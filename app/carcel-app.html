@@ -70,6 +70,7 @@ h2{font-size:16px;margin:0 0 12px}
 var KEY='carcel_v1',S={},D,DE,DID,LD,RV=[0,0,0,0,0,0],RT=[0,0,0,0,0,0],RL=[],raf;
 var V={m:'m',y:new Date().getFullYear(),mo:new Date().getMonth(),tab:'home',cad:'cli',flt:'Todos',sel:{}};
 var BR={Celular:['Samsung','Apple (iPhone)','Motorola','Xiaomi','Realme','LG','Asus','Nokia','Positivo','Multilaser','Huawei','OnePlus','Oppo','Infinix','Tecno'],TV:['Samsung','LG','Sony','TCL','Philips','AOC','Panasonic','Semp','Toshiba','Hisense','Philco','Multilaser','Britânia','Sharp']};
+try{var savedBR=JSON.parse(localStorage.getItem(KEY+'_brands'));if(savedBR){BR.Celular=Array.from(new Set(BR.Celular.concat(savedBR.Celular||[])));BR.TV=Array.from(new Set(BR.TV.concat(savedBR.TV||[])))}}catch(e){}
 var MES=['Jan','Fev','Mar','Abr','Mai','Jun','Jul','Ago','Set','Out','Nov','Dez'],MESL=['Janeiro','Fevereiro','Março','Abril','Maio','Junho','Julho','Agosto','Setembro','Outubro','Novembro','Dezembro'];
 var $=i=>document.getElementById(i),brl=v=>(+v||0).toLocaleString('pt-BR',{style:'currency',currency:'BRL'});
 var esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
