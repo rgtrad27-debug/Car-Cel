@@ -97,7 +97,7 @@ var inP=x=>{var d=new Date(x.d+'T12:00:00');return d.getFullYear()===V.y&&(V.m==
 function calc(f){var r={pend:0,apr:0,rej:0,vp:0,va:0,vr:0,cmp:0,dsp:0,apo:0};
  S.os.filter(f).forEach(o=>{var k=o.st==='Aprovado'?'apr':o.st==='Rejeitado'?'rej':'pend';r[k]++;r['v'+k[0]]+=+o.v||0});
  S.fin.filter(f).forEach(x=>{if(x.t==='compra')r.cmp+=+x.v||0;else if(x.t==='aporte')r.apo+=+x.v||0;else r.dsp+=+x.v||0});
- r.rec=r.va+r.apo;r.entradas=r.rec;r.dsp+=r.apo;r.luc=r.rec-r.cmp-r.dsp;r.saldo=r.entradas-r.cmp-r.dsp;return r}
+ r.rec=r.va+r.apo;r.entradas=r.rec;r.luc=r.va-r.cmp-r.dsp;r.saldo=r.entradas-r.cmp-r.dsp;return r}
 function perHtml(){return '<div class="seg"><button data-a="mode" data-v="m" class="'+(V.m==='m'?'on':'')+'">Mensal</button><button data-a="mode" data-v="a" class="'+(V.m==='a'?'on':'')+'">Anual</button></div><div class="nv"><button class="ib" data-a="prev">‹</button><b>'+(V.m==='a'?V.y:MESL[V.mo]+' '+V.y)+'</b><button class="ib" data-a="next">›</button></div>'}
 function donut(id,it,fmt){var tot=it.reduce((a,x)=>a+x.v,0);if(!tot)return '<div class="empty">Sem dados neste período.</div>';
  var s=V.sel[id],o=0,sg='',lg='',sx=it.find(x=>x.k===s);
