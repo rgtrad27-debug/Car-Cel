@@ -33,18 +33,6 @@ for path in (root / "carcel-app.html", root / "www/index.html"):
     elif new_header not in html:
         raise SystemExit(f"Cabeçalho não encontrado em {path}")
     html = html.replace('.hd b{font-size:21px;', '.brandline{display:flex;align-items:center;gap:9px}.brand-devices{display:inline-flex;align-items:center;gap:5px;color:#67e8f9;height:26px}.brand-devices svg{display:block;height:24px;width:auto;filter:drop-shadow(0 2px 4px #22d3ee55)}.hd b{font-size:21px;', 1)
-    if form_old in html:
-        html = html.replace(form_old, form_new, 1)
-    elif form_new not in html:
-        raise SystemExit(f"Campos de modelo/peça não encontrados em {path}")
-    piece_old = "if(k==='peca'&&D.peca&&!D.v){var p=S.part.find(x=>x.id===D.peca);if(p){D.v=p.v;formHtml()}}"
-    piece_new = "if(k==='peca'){D.peca_txt='';formHtml()}"
-    if piece_old in html:
-        html = html.replace(piece_old, piece_new, 1)
-    elif piece_new not in html:
-        raise SystemExit(f"Evento de peça não encontrado em {path}")
-    if save_old in html:
-        html = html.replace(save_old, save_new, 1)
     path.write_text(html, encoding="utf-8")
 
 # Reutiliza exatamente o arquivo original enviado, sem redesenho nem recomposição.
