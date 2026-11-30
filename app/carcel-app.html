@@ -99,7 +99,7 @@ function finType(x){var t=String(x&&x.t||'').trim().toLowerCase().normalize('NFD
 function calc(f){var r={pend:0,apr:0,rej:0,vp:0,va:0,vr:0,cmp:0,dsp:0,apo:0};
  S.os.filter(f).forEach(o=>{var k=o.st==='Aprovado'?'apr':o.st==='Rejeitado'?'rej':'pend';r[k]++;r['v'+k[0]]+=+o.v||0});
  S.fin.filter(f).forEach(x=>{var tipo=finType(x);if(tipo==='compra')r.cmp+=+x.v||0;else if(tipo==='aporte')r.apo+=+x.v||0;else r.dsp+=+x.v||0});
- r.rec=r.va+r.apo;r.entradas=r.rec;r.luc=Math.max(0,r.va-r.cmp-r.dsp);r.saldo=r.entradas-r.cmp-r.dsp;return r}
+ r.rec=r.va+r.apo;r.entradas=r.rec;r.deb=r.cmp+r.dsp;r.luc=Math.max(0,r.va-r.deb);r.saldo=r.rec-r.deb;return r}
 function perHtml(){return '<div class="seg"><button data-a="mode" data-v="m" class="'+(V.m==='m'?'on':'')+'">Mensal</button><button data-a="mode" data-v="a" class="'+(V.m==='a'?'on':'')+'">Anual</button></div><div class="nv"><button class="ib" data-a="prev">‹</button><b>'+(V.m==='a'?V.y:MESL[V.mo]+' '+V.y)+'</b><button class="ib" data-a="next">›</button></div>'}
 function donut(id,it,fmt){var tot=it.reduce((a,x)=>a+x.v,0);if(!tot)return '<div class="empty">Sem dados neste período.</div>';
  var s=V.sel[id],o=0,sg='',lg='',sx=it.find(x=>x.k===s);
@@ -123,12 +123,12 @@ function drawR(){var el=$('rd');if(!el)return;var cx=180,cy=150,R=92,pts=[],dots
 function tween(){cancelAnimationFrame(raf);var f=RV.slice(),t0=performance.now();(function st(n){var p=Math.min((n-t0)/800,1),e=1-Math.pow(1-p,3);RV=f.map((a,i)=>a+(RT[i]-a)*e);drawR();if(p<1)raf=requestAnimationFrame(st)})(t0)}
 function pageHome(anim){var c=calc(inP),T=calc(()=>true),pm=V.m==='a'?'do ano':'do mês',h=perHtml();
  h+='<div class="g3">'+[['Pendente',c.pend,c.vp,'wn'],['Aprovado',c.apr,c.va,'ok'],['Rejeitado',c.rej,c.vr,'bad']].map(x=>'<div class="cd"><div class="lb">'+x[0]+'</div><div class="vl '+x[3]+'">'+x[1]+'</div><div class="lb">'+brl(x[2])+'</div></div>').join('')+'</div>';
- h+='<div class="g2"><div class="cd"><div class="lb">Receita '+pm+'</div><div class="vl cy">'+brl(c.rec)+'</div></div><div class="cd"><div class="lb">Compras '+pm+'</div><div class="vl">'+brl(c.cmp)+'</div></div><div class="cd"><div class="lb">Retiradas / Outros Gastos '+pm+'</div><div class="vl bad">'+brl(c.dsp)+'</div></div><div class="cd"><div class="lb">Lucro '+pm+'</div><div class="vl '+(c.luc<0?'bad':'ok')+'">'+brl(c.luc)+'</div></div><div class="cd big"><div class="lb" style="color:#cbd5ff">Saldo total em caixa (inclui aportes)</div><div class="vl">'+brl(T.saldo)+'</div></div></div>';
+ h+='<div class="g2"><div class="cd"><div class="lb">Receita '+pm+'</div><div class="vl cy">'+brl(c.rec)+'</div></div><div class="cd"><div class="lb">Compras '+pm+'</div><div class="vl">'+brl(c.cmp)+'</div></div><div class="cd"><div class="lb">Retiradas / Outros Gastos (inclui compras) '+pm+'</div><div class="vl bad">'+brl(c.deb)+'</div></div><div class="cd"><div class="lb">Lucro '+pm+'</div><div class="vl '+(c.luc<0?'bad':'ok')+'">'+brl(c.luc)+'</div></div><div class="cd big"><div class="lb" style="color:#cbd5ff">Saldo total em caixa (inclui aportes)</div><div class="vl">'+brl(T.saldo)+'</div></div></div>';
  h+='<div class="cd"><h2>Orçamentos por status</h2>'+donut('st',[{k:'Pendente',v:c.pend,c:'#fbbf24'},{k:'Aprovado',v:c.apr,c:'#34d399'},{k:'Rejeitado',v:c.rej,c:'#fb7185'}],n=>n+' OS')+'</div>';
  h+='<div class="cd"><h2>Receita, compras, retiradas e lucro</h2>'+donut('fn',[{k:'Compras',v:c.cmp,c:'#8b5cf6'},{k:'Retiradas / Outros Gastos',v:c.dsp,c:'#fb7185'},{k:'Lucro',v:Math.max(c.luc,0),c:'#34d399'}],brl)+'</div>';
  h+='<div class="cd"><h2>Comparativo mensal de '+V.y+'</h2>'+line(anim)+'</div>';
  var cel=S.os.filter(inP).filter(o=>o.tipo==='Celular').length,tv=S.os.filter(inP).filter(o=>o.tipo==='TV').length,mm=Math.max(c.rec,c.cmp,c.dsp,c.luc,0)||1,cm=Math.max(cel,tv)||1;
- RT=[c.rec/mm,c.cmp/mm,c.dsp/mm,Math.max(c.luc,0)/mm,cel/cm,tv/cm];RL=[brl(c.rec),brl(c.cmp),brl(c.dsp),brl(c.luc),cel+' OS',tv+' OS'];
+ RT=[c.rec/mm,c.cmp/mm,c.deb/mm,Math.max(c.luc,0)/mm,cel/cm,tv/cm];RL=[brl(c.rec),brl(c.cmp),brl(c.deb),brl(c.luc),cel+' OS',tv+' OS'];
  h+='<div class="cd"><h2>Radar do negócio</h2><div id="rd"></div><div class="rv">'+RN.map((n,i)=>'<div>'+n+'<b>'+RL[i]+'</b></div>').join('')+'</div></div>';
  return h}
 var item=(e,x)=>{var l=E[e].ln(x);return '<button class="li" data-a="edit" data-e="'+e+'" data-id="'+x.id+'"><div class="ic">'+l[0]+'</div><div class="m"><b>'+esc(l[1])+'</b><small>'+esc(l[2])+'</small></div><div class="rt">'+l[3]+'</div></button>'};
