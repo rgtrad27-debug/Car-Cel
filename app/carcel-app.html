@@ -149,7 +149,7 @@ function openForm(e,id){DE=e;DID=id;var x=id&&S[e].find(o=>o.id===id);D=x?Object
  if(e==='fin'&&D.supId&&!D.sup){D.sup=nm('sup',D.supId)}
  if((e==='os'||e==='fin')&&!D.d)D.d=today();if(e==='os'&&!D.marca)D.marca=BR[D.tipo][0];formHtml();$('sheet').classList.remove('hide')}
 function formHtml(){var C=E[DE],h='<div class="sh"><h2>'+(DID?'Editar ':'Novo ')+C.t+'</h2>';
- C.f.forEach(f=>{var k=f[0],t=f[2],v=D[k]==null?'':D[k];if(DE==='fin'&&D.t!=='compra'&&(k==='pid'||k==='qtd'))return;h+='<label class="fl">'+f[1]+'</label>';
+ C.f.forEach(f=>{var k=f[0],t=f[2],v=D[k]==null?'':D[k];h+='<label class="fl">'+f[1]+'</label>';
   if(t==='s'||t==='r'||t==='b'){var o=t==='s'?f[3].map(x=>[x,x]):t==='r'?[['','—']].concat(S[f[3]].map(x=>[x.id,x.n])):BR[D.tipo].concat('Outra').map(x=>[x,x]);
    h+='<select data-k="'+k+'">'+o.map(x=>'<option value="'+esc(x[0])+'"'+(String(x[0])===String(v)?' selected':'')+'>'+esc(x[1])+'</option>').join('')+'</select>'}
   else h+='<input data-k="'+k+'" type="'+(t==='n'?'number':t==='d'?'date':t==='tel'?'tel':'text')+'"'+(t==='n'?' inputmode="decimal" step="0.01"':'')+' value="'+esc(v)+'">'});
