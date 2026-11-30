@@ -11,11 +11,8 @@ new_header = '''<div class="hd"><div class="mk">C&amp;C</div><div class="brand">
 form_old = """  if(t==='s'||t==='r'||t==='b'){var o=t==='s'?f[3].map(x=>[x,x]):t==='r'?[['','—']].concat(S[f[3]].map(x=>[x.id,x.n])):BR[D.tipo].concat('Outra').map(x=>[x,x]);
    h+='<select data-k="'+k+'">'+o.map(x=>'<option value="'+esc(x[0])+'"'+(String(x[0])===String(v)?' selected':'')+'>'+esc(x[1])+'</option>').join('')+'</select>'}
   else h+='<input data-k="'+k+'" type="'+(t==='n'?'number':t==='d'?'date':t==='tel'?'tel':'text')+'"'+(t==='n'?' inputmode="decimal" step="0.01"':'')+' value="'+esc(v)+'">'"""
-form_new = """  if(DE==='os'&&(k==='modelo'||k==='peca')){
-   var listId=k==='modelo'?'modelosSug':'pecasSug';
-   if(k==='peca'&&v){var pv=S.part.find(x=>x.id===v);if(pv)v=pv.n}
-   var opts=k==='modelo'?[...new Set(S.os.map(x=>x.modelo).filter(Boolean))]:S.part.map(x=>x.n);
-   h+='<input data-k="'+k+'" type="text" list="'+listId+'" autocomplete="off" placeholder="'+(k==='modelo'?'Digite ou escolha o modelo':'Digite o nome da peça')+'" value="'+esc(v)+'"><datalist id="'+listId+'">'+opts.map(x=>'<option value="'+esc(x)+'"></option>').join('')+'</datalist>';
+form_new = """  if(DE==='os'&&k==='peca'){var stockOpts=[['','— Selecione do estoque —']].concat(S.stock.filter(x=>(+x.qty||0)>0||x.id===v).map(x=>[x.id,x.n+' · ID '+x.code+' · '+x.qty+' un.']));h+='<select data-k="peca">'+stockOpts.map(x=>'<option value="'+esc(x[0])+'"'+(String(x[0])===String(v)?' selected':'')+'>'+esc(x[1])+'</option>').join('')+'</select><input data-k="peca_txt" type="text" placeholder="Ou digite uma peça/serviço não cadastrado" value="'+esc(D.peca_txt||'')+'">';
+  }else if(DE==='os'&&k==='modelo'){var opts=[...new Set(S.os.map(x=>x.modelo).filter(Boolean))];h+='<input data-k="modelo" type="text" list="modelosSug" autocomplete="off" placeholder="Digite ou escolha o modelo" value="'+esc(v)+'"><datalist id="modelosSug">'+opts.map(x=>'<option value="'+esc(x)+'"></option>').join('')+'</datalist>';
   }else if(t==='s'||t==='r'||t==='b'){var o=t==='s'?f[3].map(x=>[x,x]):t==='r'?[['','—']].concat(S[f[3]].map(x=>[x.id,x.n])):BR[D.tipo].concat('Outra').map(x=>[x,x]);
    h+='<select data-k="'+k+'">'+o.map(x=>'<option value="'+esc(x[0])+'"'+(String(x[0])===String(v)?' selected':'')+'>'+esc(x[1])+'</option>').join('')+'</select>'}
   else h+='<input data-k="'+k+'" type="'+(t==='n'?'number':t==='d'?'date':t==='tel'?'tel':'text')+'"'+(t==='n'?' inputmode="decimal" step="0.01"':'')+' value="'+esc(v)+'">'"""
@@ -41,7 +38,7 @@ for path in (root / "carcel-app.html", root / "www/index.html"):
     elif form_new not in html:
         raise SystemExit(f"Campos de modelo/peça não encontrados em {path}")
     piece_old = "if(k==='peca'&&D.peca&&!D.v){var p=S.part.find(x=>x.id===D.peca);if(p){D.v=p.v;formHtml()}}"
-    piece_new = "if(k==='peca'){var p=S.part.find(x=>x.id===D.peca||x.n.toLowerCase()===String(D.peca).trim().toLowerCase());if(p){D.peca=p.id;if(!D.v)D.v=p.v;formHtml()}}"
+    piece_new = "if(k==='peca'){D.peca_txt='';formHtml()}"
     if piece_old in html:
         html = html.replace(piece_old, piece_new, 1)
     elif piece_new not in html:
